@@ -1,0 +1,7 @@
+# Release review
+
+- The repository contains code, dependency constraints, documentation and an aggregate dashboard screenshot. Billing rows, generated reports, model weights, reviewer notes, credentials and database volumes are excluded from version control.
+- The FOCUS sample license was checked against the upstream license.md. The attribution, source, transformation description and [license](DATA-LICENSE.txt) apply to the sample and its derivatives. The included screenshot shows aggregates derived from this sample. No third-party model weights, database or container images are bundled.
+- Gitleaks scanned local history. pip-audit identified five advisories on MCP 1.29.0. The runtime now requires 1.30.0. After the update no known advisories were reported for the resolved Python 3.12 runtime, dbt and test package lists at inspection time. This does not cover future advisories, the host OS or base image packages.
+- The local Qwen smoke test produced two accepted investigation questions and one fallback across three requests. These examples demonstrate integration, not a quality benchmark. No LLM can alter totals, initiate a review or execute a cloud action.
+- Run locally only. The app has no accounts or authorization. Avoid entering confidential notes. The default PostgreSQL instance and optional Ollama service have no published ports. Do not put this demonstration behind a public proxy without access controls.

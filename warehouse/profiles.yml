@@ -1,0 +1,12 @@
+focus_ledger:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('PGHOST') }}"
+      user: "{{ env_var('PGUSER') }}"
+      password: "{{ env_var('PGPASSWORD') }}"
+      port: "{{ env_var('PGPORT','5432') | int }}"
+      dbname: "{{ env_var('PGDATABASE') }}"
+      schema: public
+      threads: 2

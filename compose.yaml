@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run sh start.sh}
+      POSTGRES_DB: foco
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d foco"]
+      interval: 4s
+      timeout: 4s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: foco
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run sh start.sh}
+      APP_HOST: 0.0.0.0
+    volumes:
+      - sample:/app/data
+volumes:
+  database:
+  sample:

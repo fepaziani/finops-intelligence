@@ -1,0 +1,8 @@
+name: focus_ledger
+version: '1.0.0'
+config-version: 2
+profile: focus_ledger
+model-paths: [models]
+models:
+  focus_ledger:
+    +materialized: view

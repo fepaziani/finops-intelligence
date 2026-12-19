@@ -1,0 +1,42 @@
+name: Verify FOCUS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose and build
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          docker compose version
+      - name: Start a disposable system
+        run: |
+          docker compose config -q
+          docker compose -f compose.yaml -f compose.ai.yaml config -q
+          docker compose up --build -d
+          for i in $(seq 1 150); do
+            if curl -fsS http://127.0.0.1:8000/api/summary > /tmp/summary.json 2>/dev/null; then
+              cat /tmp/summary.json
+              exit 0
+            fi
+            docker compose ps --status running --services | grep -qx app || exit 1
+            sleep 4
+          done
+          exit 1
+      - name: Test analytics, PostgreSQL, MCP and reports
+        run: |
+          docker compose exec -T app python -m pip install --user -r requirements-test.txt
+          docker compose exec -T app python -m ruff check finops tests
+          docker compose exec -T app python -m pytest -q
+      - name: Browser checks
+        run: |
+          pip install -r requirements-test.txt
+          python -m playwright install --with-deps chromium
+          python tests/ui.py http://127.0.0.1:8000/
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down -v
